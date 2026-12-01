@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Armbøjnings-julekalender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festlig, varm og lidt drillende – en julekalender man glæder sig til at åbne
+   IDEA: en papjulekalender med 24 låger + et dansk kalenderlys der brænder ned
+   PICTURE: lågerne er selve værktøjet; kalenderlyset viser fremdriften
+   COLOUR and TYPE: tranebærrød grund, grankogle-grøn til klarede låger, guld som accent; Mountains of Christmas + Nunito
+   LAYOUT: titel, så dagens kort + lys side om side, derefter de 24 låger i gitter */
+:root{color-scheme:light dark;
+  --bg:light-dark(#a3122a,#0c2a1f);--band:light-dark(#8a0d22,#08201a);
+  --ink:#fff7ee;--soft:light-dark(#ffd9d9,#bcd6c8);
+  --door:light-dark(#fffaf3,#163d2f);--dink:light-dark(#7d0f21,#f3e9da);--dsub:light-dark(#9b5560,#9fc0b0);
+  --done:light-dark(#0f5a3c,#b3132b);--card:light-dark(#86101f,#11372a);--gold:#f4c64e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+header{position:relative;overflow:hidden;background:var(--band);padding-bottom:clamp(20px,3vw,36px)}
+h1{font:700 clamp(34px,6vw,52px)/1.05 "Mountains of Christmas",Georgia,serif;margin:0 0 6px;text-wrap:balance;position:relative}
+header p{margin:0;color:var(--soft);max-width:60ch;position:relative}
+.flake{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,260px);opacity:0}}
+.wrap{max-width:1100px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:clamp(16px,3vw,32px);align-items:stretch}
+.card{background:var(--card);border-radius:20px;padding:clamp(18px,3vw,28px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.when{color:var(--soft);font-weight:700;margin:0}
+.goal{font:700 clamp(40px,8vw,64px)/1 "Mountains of Christmas",Georgia,serif;margin:6px 0 2px}
+.goal small{font:700 18px Nunito,sans-serif;color:var(--soft)}
+.counter{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 6px}
+#tap{width:112px;height:112px;border-radius:50%;border:4px solid var(--gold);background:radial-gradient(circle at 35% 30%,#ffffff33,transparent 60%),var(--done);color:var(--ink);font:900 38px Nunito,sans-serif;cursor:pointer;flex:none;touch-action:manipulation}
+#tap:active{transform:scale(.95)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:700 16px Nunito,sans-serif;cursor:pointer}
+.b{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #ffffff55;background:transparent;color:var(--ink)}
+.b.main{background:var(--gold);border-color:var(--gold);color:#3a2a00}
+.b:hover{border-color:var(--gold)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.hint{font-size:14px;color:var(--soft);margin:4px 0 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px;border-top:1px solid #ffffff2a;padding-top:16px}
+.stats b{display:block;font:900 clamp(20px,3.5vw,28px)/1.1 Nunito,sans-serif;white-space:nowrap}
+.stats span{font-size:13px;color:var(--soft)}
+.candle{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.candle svg{width:100%;max-width:150px;height:auto;overflow:visible}
+.candle p{font-size:13px;color:var(--soft);text-align:center;margin:6px 0 0}
+#flame{transform-origin:60px 0;animation:flick 1.8s ease-in-out infinite alternate}
+@keyframes flick{50%{transform:scale(.92,1.06) rotate(-2deg)}to{transform:scale(1.04,.96) rotate(2deg)}}
+h2{font:700 32px/1.05 "Mountains of Christmas",Georgia,serif;margin:0 0 14px}
+.doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.door{position:relative;aspect-ratio:1/1.08;border-radius:14px;border:0;background:var(--door);color:var(--dink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px;box-shadow:inset 0 -5px 0 #0000001a,0 4px 10px rgba(0,0,0,.2);transition:transform .15s}
+.door:hover{transform:translateY(-2px)}
+.door .n{font:700 clamp(30px,5vw,40px)/1 "Mountains of Christmas",Georgia,serif}
+.door .r{font-size:13px;font-weight:700;color:var(--dsub);white-space:nowrap}
+.door.s-done{background:var(--done);color:var(--ink)}
+.door.s-done .r{color:var(--soft)}
+.door.s-miss{outline:2px dashed var(--gold);outline-offset:-6px}
+.door.s-lock{opacity:.5}
+.door.sel{box-shadow:0 0 0 4px var(--gold),0 4px 14px rgba(0,0,0,.3)}
+.door svg{position:absolute;top:8px;right:8px;width:20px;height:20px}
+.door.pop{animation:pop .45s ease}
+@keyframes pop{40%{transform:scale(1.12) rotate(-3deg)}}
+.door.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin-top:14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+footer{font-size:14px;color:var(--soft)}
+footer details{margin-top:10px}
+footer summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:#1c1c1c;color:#fff;border-radius:14px;padding:10px 12px 10px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .25s;max-width:calc(100vw - 24px);z-index:9}
+#toast.on{transform:translate(-50%,0)}
+#toast .b{min-height:38px;border-color:var(--gold);color:var(--gold)}
+@media(max-width:600px){
+  .top{grid-template-columns:minmax(0,1fr) 92px;gap:12px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .doors{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .door .r{font-size:11px}
+  #tap{width:92px;height:92px;font-size:32px}
+}
+@media(prefers-reduced-motion:reduce){.flake{display:none}#flame,.door.pop,.door.shake{animation:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Armbøjnings-julekalender</h1>
+    <p>24 låger, 1.000 armbøjninger. Lav dagens portion, og kryds lågen af.</p>
+  </div>
+</header>
+
+<main class="band wrap">
+  <section class="top">
+    <div class="card" aria-live="polite">
+      <p class="when" id="when">Dag 1</p>
+      <div class="goal" id="goal">20 <small>armbøjninger</small></div>
+      <div class="counter">
+        <button id="tap" aria-label="Tæl én armbøjning">0</button>
+        <div>
+          <div class="btns">
+            <button class="b" data-add="5">+5</button>
+            <button class="b" data-add="10">+10</button>
+            <button class="b" data-add="-1">−1</button>
+            <button class="b" id="zero">Nulstil tæller</button>
+          </div>
+          <p class="hint">Tryk på cirklen for hver armbøjning. Når du når målet, krydses dagen af automatisk.</p>
+        </div>
+      </div>
+      <div class="btns" style="margin-top:12px"><button class="b main" id="mark">Kryds dag 1 af</button></div>
+      <div class="stats">
+        <div><b id="sReps">0</b><span>af 1.000 lavet</span></div>
+        <div><b id="sDays">0/24</b><span>låger krydset af</span></div>
+        <div><b id="sStreak">0</b><span>dage i træk</span></div>
+        <div><b id="sMiss">0</b><span>låger mangler</span></div>
+      </div>
+    </div>
+    <div class="candle">
+      <svg id="candle" viewBox="0 0 120 450" role="img" aria-label="Kalenderlys"></svg>
+      <p id="candleTxt"></p>
+    </div>
+  </section>
+
+  <section style="margin-top:clamp(28px,4vw,44px)">
+    <h2>Lågerne</h2>
+    <div class="doors" id="doors"></div>
+    <div class="legend">
+      <span><i style="background:var(--door)"></i>Åben, ikke klaret</span>
+      <span><i style="background:var(--done)"></i>Klaret</span>
+      <span><i style="outline:2px dashed var(--gold);outline-offset:-3px"></i>Mangler fra tidligere dag</span>
+      <span><i style="background:var(--door);opacity:.5"></i>Ikke åbnet endnu</span>
+    </div>
+  </section>
+
+  <footer style="margin-top:32px">
+    <div id="mode">Forbinder til Supabase …</div>
+    <details>
+      <summary>Nulstil hele kalenderen</summary>
+      <p>Alle afkrydsninger slettes. Det kan ikke fortrydes.</p>
+      <button class="b" id="resetAll">Ja, slet alle afkrydsninger</button>
+    </details>
+  </footer>
+</main>
+<div id="toast" role="status"><span id="toastTxt"></span><button class="b" id="toastBtn" hidden>Fortryd</button></div>
+
+<script>
+{
+const PLAN=[20,50,10,30,60,20,40,20,70,30,20,60,20,80,30,40,20,60,30,100,30,60,20,80];
+const LS='armboj-advent-2026';
+const $=id=>document.getElementById(id);
+const now=new Date(), YEAR=now.getMonth()===0?now.getFullYear()-1:now.getFullYear();
+const openUpTo=now.getMonth()===11?Math.min(now.getDate(),24):(now.getMonth()===0?24:0);
+let state={done:{}}, counts={}, sel=Math.max(openUpTo,1), online=false, chain=Promise.resolve();
+const SB_URL='https://jmkicrzqmzbetzzjoqtd.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impta2ljcnpxbXpiZXR6empvcXRkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MzY1NDUsImV4cCI6MjEwODExMjU0NX0.BHSSKBFBVZ0qESq-LFkUccpCFRsbhq50DQi4bxK6jx4';
+async function api(sti,metode='GET',krop,prefer){
+  const h={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
+  if(prefer)h.Prefer=prefer;
+  const r=await fetch(SB_URL+'/rest/v1/'+sti,{method:metode,headers:h,body:krop===undefined?undefined:JSON.stringify(krop)});
+  const t=await r.text();if(!r.ok)throw new Error(t||('HTTP '+r.status));return t?JSON.parse(t):null;
+}
+function push(d,v){
+  chain=chain.then(()=>v?api('arm_dage','POST',{dag:d,klaret_at:state.done[d]},'resolution=merge-duplicates'):api('arm_dage?dag=eq.'+d,'DELETE'))
+    .then(()=>{if(!online){online=true;setMode(true)}})
+    .catch(()=>{online=false;setMode(false)});
+}
+
+function clean(o){const d={};if(o&&typeof o==='object')for(const k of Object.keys(o)){const n=+k;if(n>=1&&n<=24&&o[k])d[n]=String(o[k]).slice(0,40)}return d}
+try{const s=JSON.parse(localStorage.getItem(LS)||'{}');state.done=clean(s.done);counts=s.counts||{}}catch(e){}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({done:state.done,counts}))}catch(e){}}
+function setMode(on){$('mode').textContent=on?'Gemmes i Supabase, så fremdriften følger med på tværs af enheder.':'Kunne ikke nå Supabase. Afkrydsninger gemmes i denne browser indtil videre.'}
+
+const isDone=d=>!!state.done[d];
+const status=d=>isDone(d)?'done':d>openUpTo?'lock':d<openUpTo?'miss':'open';
+const reps=()=>Object.keys(state.done).reduce((s,d)=>s+PLAN[d-1],0);
+function streak(){let d=isDone(openUpTo)?openUpTo:openUpTo-1,n=0;while(d>=1&&isDone(d)){n++;d--}return n}
+const fmt=n=>n.toLocaleString('da-DK');
+const check='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f4c64e"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#3a2a00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const lock='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+
+function renderDoors(){
+  $('doors').innerHTML=PLAN.map((r,i)=>{const d=i+1,s=status(d);
+    const lbl=`Låge ${d}, ${r} armbøjninger, `+({done:'klaret',lock:'ikke åbnet endnu',miss:'mangler',open:'i dag'})[s];
+    return `<button class="door s-${s}${d===sel?' sel':''}" data-d="${d}" aria-pressed="${s==='done'}" aria-label="${lbl}">${s==='done'?check:s==='lock'?lock:''}<span class="n">${d}</span><span class="r">${r} stk</span></button>`}).join('');
+}
+function renderCard(){
+  const g=PLAN[sel-1], c=counts[sel]||0, dt=new Date(YEAR,11,sel);
+  const day=dt.toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});
+  $('when').textContent=`Dag ${sel} · ${day}`+(sel===openUpTo?' · i dag':'');
+  $('goal').innerHTML=`${g} <small>armbøjninger</small>`;
+  $('tap').textContent=c;
+  const locked=sel>openUpTo;
+  for(const b of document.querySelectorAll('[data-add],#tap,#zero'))b.disabled=locked;
+  $('mark').disabled=locked;
+  $('mark').textContent=locked?`Lågen åbner ${sel}. december`:isDone(sel)?`Fjern krydset på dag ${sel}`:`Kryds dag ${sel} af`;
+}
+function renderStats(){
+  $('sReps').textContent=fmt(reps());
+  $('sDays').textContent=Object.keys(state.done).length+'/24';
+  $('sStreak').textContent=streak();
+  $('sMiss').textContent=PLAN.filter((_,i)=>status(i+1)==='miss').length;
+}
+function renderCandle(){
+  const n=Object.keys(state.done).length, seg=14, top0=70, bottom=top0+24*seg;
+  const top=n>=24?bottom-8:top0+n*seg;
+  let marks='';
+  for(let i=n+1;i<=24;i++){const y=top0+(i-1)*seg;
+    if(i>n+1)marks+=`<line x1="38" x2="82" y1="${y}" y2="${y}" stroke="#c4162f" stroke-width="1.2"/>`;
+    marks+=`<text x="60" y="${y+10.5}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="10" fill="#c4162f">${i}</text>`}
+  $('candle').innerHTML=`<defs><linearGradient id="wax" x1="0" x2="1"><stop offset="0" stop-color="#e9e4dc"/><stop offset=".35" stop-color="#fffefb"/><stop offset="1" stop-color="#d6cfc4"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffd76a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="60" cy="${top-14}" rx="46" ry="46" fill="url(#glow)"/>
+    <rect x="36" y="${top}" width="48" height="${bottom-top}" rx="3" fill="url(#wax)"/>
+    <path d="M36 ${top+2}q0 -4 6 -4h36q6 0 6 4v6q-3 0 -4 5q-1 -5 -5 -5h-26q-3 0 -4 8q-1 -8 -5 -8z" fill="#fffefb"/>
+    ${marks}
+    <line x1="60" x2="60" y1="${top}" y2="${top-8}" stroke="#333" stroke-width="2"/>
+    <g id="flame" style="transform-origin:60px ${top-8}px"><path d="M60 ${top-40}c9 12 12 20 8 27a9 9 0 0 1-16 0c-4-7-1-15 8-27z" fill="#f4a72a"/><path d="M60 ${top-26}c4 6 5 10 3 13a4 4 0 0 1-6 0c-2-3-1-7 3-13z" fill="#fff3b0"/></g>
+    <ellipse cx="60" cy="${bottom+6}" rx="56" ry="12" fill="#0f5a3c"/><ellipse cx="60" cy="${bottom+3}" rx="34" ry="6" fill="#0b4630"/>
+    <circle cx="16" cy="${bottom+2}" r="5" fill="#d4142f"/><circle cx="24" cy="${bottom+8}" r="5" fill="#d4142f"/><circle cx="100" cy="${bottom+4}" r="5" fill="#d4142f"/>`;
+  $('candleTxt').textContent=n>=24?'Lyset er brændt ned. 1.000 armbøjninger!':n?`Brændt ned forbi ${n} ${n===1?'låge':'låger'}`:'Lyset brænder ned, når du krydser af';
+}
+function render(){renderDoors();renderCard();renderStats();renderCandle()}
+
+let tt;function toast(msg,undo){$('toastTxt').textContent=msg;const b=$('toastBtn');b.hidden=!undo;b.onclick=()=>{undo();hideToast()};$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(hideToast,5000)}
+function hideToast(){$('toast').classList.remove('on')}
+function anim(d,c){const el=document.querySelector(`.door[data-d="${d}"]`);if(el){el.classList.add(c);setTimeout(()=>el.classList.remove(c),500)}}
+
+function setDone(d,v,quiet){
+  if(v)state.done[d]=new Date().toISOString();else delete state.done[d];
+  saveLocal();push(d,v);render();
+  if(v){anim(d,'pop');if(!quiet)toast(Object.keys(state.done).length===24?'Alle 24 låger klaret. Glædelig jul!':`Dag ${d} klaret: ${PLAN[d-1]} armbøjninger`,()=>setDone(d,false,true))}
+  else if(!quiet)toast(`Krydset på dag ${d} er fjernet`,()=>setDone(d,true,true));
+}
+function toggle(d){if(d>openUpTo){anim(d,'shake');toast(`Lågen åbner ${d}. december`);return}setDone(d,!isDone(d))}
+function add(n){if(sel>openUpTo)return;const g=PLAN[sel-1];counts[sel]=Math.max(0,(counts[sel]||0)+n);saveLocal();renderCard();
+  if(n>0&&counts[sel]>=g&&!isDone(sel))setDone(sel,true)}
+
+$('doors').addEventListener('click',e=>{const b=e.target.closest('.door');if(!b)return;const d=+b.dataset.d;sel=d;toggle(d);renderDoors();renderCard()});
+$('tap').addEventListener('click',()=>add(1));
+for(const b of document.querySelectorAll('[data-add]'))b.addEventListener('click',()=>add(+b.dataset.add));
+$('zero').addEventListener('click',()=>{counts[sel]=0;saveLocal();renderCard()});
+$('mark').addEventListener('click',()=>toggle(sel));
+$('resetAll').addEventListener('click',()=>{const old={...state.done};for(const d of Object.keys(old))push(+d,false);state.done={};counts={};saveLocal();render();$('resetAll').closest('details').open=false;toast('Kalenderen er nulstillet',()=>{state.done=old;for(const d of Object.keys(old))push(+d,true);saveLocal();render()})});
+
+const hd=document.querySelector('header');
+for(let i=0;i<22;i++){const f=document.createElement('span');f.className='flake';f.style.left=Math.random()*100+'%';f.style.animationDuration=(5+Math.random()*6)+'s';f.style.animationDelay=(-Math.random()*8)+'s';const s=3+Math.random()*5;f.style.width=f.style.height=s+'px';hd.appendChild(f)}
+
+render();
+if(!openUpTo)toast('Kalenderen åbner 1. december');
+
+(async()=>{
+  try{
+    const rows=await api('arm_dage?select=dag,klaret_at');
+    const remote={};for(const r of rows||[])remote[r.dag]=r.klaret_at;
+    const local={...state.done};
+    state.done=clean(remote);online=true;setMode(true);
+    // dage der kun er krydset af i denne browser sendes op
+    for(const d of Object.keys(local))if(!state.done[d]){state.done[d]=local[d];push(+d,true)}
+    saveLocal();render();
+  }catch(e){setMode(false)}
+})();
+}
+</script>
+</body>
+</html>
