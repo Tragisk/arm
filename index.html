@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Armbøjnings-julekalender</title>
+<title>Jule-træningskalender</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
@@ -51,6 +51,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .candle p{font-size:13px;color:var(--soft);text-align:center;margin:6px 0 0}
 #flame{transform-origin:60px 0;animation:flick 1.8s ease-in-out infinite alternate}
 @keyframes flick{50%{transform:scale(.92,1.06) rotate(-2deg)}to{transform:scale(1.04,.96) rotate(2deg)}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.tab{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid #ffffff44;background:transparent;color:var(--ink)}
+.tab small{font-weight:400;margin-left:6px;color:var(--soft)}
+.tab[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#3a2a00}
+.tab[aria-selected=true] small{color:#5a4300}
 h2{font:700 32px/1.05 "Mountains of Christmas",Georgia,serif;margin:0 0 14px}
 .doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
 .door{position:relative;aspect-ratio:1/1.08;border-radius:14px;border:0;background:var(--door);color:var(--dink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px;box-shadow:inset 0 -5px 0 #0000001a,0 4px 10px rgba(0,0,0,.2);transition:transform .15s}
@@ -88,18 +93,19 @@ footer summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:ce
 <body>
 <header class="band">
   <div class="wrap">
-    <h1>Armbøjnings-julekalender</h1>
-    <p>24 låger, 1.000 armbøjninger. Lav dagens portion, og kryds lågen af.</p>
+    <h1 id="title">Armbøjnings-julekalender</h1>
+    <p id="sub">24 låger. Lav dagens portion, og kryds lågen af.</p>
   </div>
 </header>
 
 <main class="band wrap">
+  <nav class="tabs" role="tablist" id="tabs"></nav>
   <section class="top">
     <div class="card" aria-live="polite">
       <p class="when" id="when">Dag 1</p>
       <div class="goal" id="goal">20 <small>armbøjninger</small></div>
       <div class="counter">
-        <button id="tap" aria-label="Tæl én armbøjning">0</button>
+        <button id="tap" aria-label="Tæl én gentagelse">0</button>
         <div>
           <div class="btns">
             <button class="b" data-add="5">+5</button>
@@ -107,12 +113,12 @@ footer summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:ce
             <button class="b" data-add="-1">−1</button>
             <button class="b" id="zero">Nulstil tæller</button>
           </div>
-          <p class="hint">Tryk på cirklen for hver armbøjning. Når du når målet, krydses dagen af automatisk.</p>
+          <p class="hint">Tryk på cirklen for hver gentagelse. Når du når målet, krydses dagen af automatisk.</p>
         </div>
       </div>
       <div class="btns" style="margin-top:12px"><button class="b main" id="mark">Kryds dag 1 af</button></div>
       <div class="stats">
-        <div><b id="sReps">0</b><span>af 1.000 lavet</span></div>
+        <div><b id="sReps">0</b><span id="sTot">af 1.000 lavet</span></div>
         <div><b id="sDays">0/24</b><span>låger krydset af</span></div>
         <div><b id="sStreak">0</b><span>dage i træk</span></div>
         <div><b id="sMiss">0</b><span>låger mangler</span></div>
@@ -138,9 +144,9 @@ footer summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:ce
   <footer style="margin-top:32px">
     <div id="mode">Forbinder til Supabase …</div>
     <details>
-      <summary>Nulstil hele kalenderen</summary>
-      <p>Alle afkrydsninger slettes. Det kan ikke fortrydes.</p>
-      <button class="b" id="resetAll">Ja, slet alle afkrydsninger</button>
+      <summary>Nulstil kalenderen for den valgte øvelse</summary>
+      <p>Alle afkrydsninger for øvelsen i den valgte fane slettes. Du kan fortryde i et par sekunder bagefter.</p>
+      <button class="b" id="resetAll">Ja, slet afkrydsningerne</button>
     </details>
   </footer>
 </main>
@@ -148,49 +154,72 @@ footer summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:ce
 
 <script>
 {
-const PLAN=[20,50,10,30,60,20,40,20,70,30,20,60,20,80,30,40,20,60,30,100,30,60,20,80];
-const LS='armboj-advent-2026';
+const EX={
+  armboejninger:{navn:'Armbøjninger',titel:'Armbøjnings-julekalender',enhed:'armbøjninger',
+    plan:[20,50,10,30,60,20,40,20,70,30,20,60,20,80,30,40,20,60,30,100,30,60,20,80]},
+  squats:{navn:'Squats',titel:'Squat-julekalender',enhed:'squats',
+    plan:[20,35,15,45,25,50,15,30,60,20,40,100,20,30,65,40,20,150,10,50,20,80,10,200]}
+};
+const EXK=Object.keys(EX);
+const LS='jul-traening-2026', LS_OLD='armboj-advent-2026';
 const $=id=>document.getElementById(id);
 const now=new Date(), YEAR=now.getMonth()===0?now.getFullYear()-1:now.getFullYear();
 const openUpTo=now.getMonth()===11?Math.min(now.getDate(),24):(now.getMonth()===0?24:0);
-let state={done:{}}, counts={}, sel=Math.max(openUpTo,1), online=false, chain=Promise.resolve();
 const SB_URL='https://jmkicrzqmzbetzzjoqtd.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impta2ljcnpxbXpiZXR6empvcXRkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MzY1NDUsImV4cCI6MjEwODExMjU0NX0.BHSSKBFBVZ0qESq-LFkUccpCFRsbhq50DQi4bxK6jx4';
+
+let ex=EX[location.hash.slice(1)]?location.hash.slice(1):'armboejninger';
+let state={armboejninger:{},squats:{}}, counts={}, sel=Math.max(openUpTo,1), online=false, chain=Promise.resolve();
+
+function clean(o){const d={};if(o&&typeof o==='object')for(const k of Object.keys(o)){const n=+k;if(n>=1&&n<=24&&o[k])d[n]=String(o[k]).slice(0,40)}return d}
+try{
+  const s=JSON.parse(localStorage.getItem(LS)||'null');
+  if(s){for(const k of EXK)state[k]=clean(s.done&&s.done[k]);counts=s.counts||{};if(!location.hash&&EX[s.ex])ex=s.ex}
+  else{const o=JSON.parse(localStorage.getItem(LS_OLD)||'{}');state.armboejninger=clean(o.done)}
+}catch(e){}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({done:state,counts,ex}))}catch(e){}}
+
 async function api(sti,metode='GET',krop,prefer){
   const h={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
   if(prefer)h.Prefer=prefer;
   const r=await fetch(SB_URL+'/rest/v1/'+sti,{method:metode,headers:h,body:krop===undefined?undefined:JSON.stringify(krop)});
   const t=await r.text();if(!r.ok)throw new Error(t||('HTTP '+r.status));return t?JSON.parse(t):null;
 }
-function push(d,v){
-  chain=chain.then(()=>v?api('arm_dage','POST',{dag:d,klaret_at:state.done[d]},'resolution=merge-duplicates'):api('arm_dage?dag=eq.'+d,'DELETE'))
+function push(k,d,v){
+  chain=chain.then(()=>v?api('arm_dage','POST',{ovelse:k,dag:d,klaret_at:state[k][d]},'resolution=merge-duplicates')
+                        :api('arm_dage?ovelse=eq.'+k+'&dag=eq.'+d,'DELETE'))
     .then(()=>{if(!online){online=true;setMode(true)}})
     .catch(()=>{online=false;setMode(false)});
 }
-
-function clean(o){const d={};if(o&&typeof o==='object')for(const k of Object.keys(o)){const n=+k;if(n>=1&&n<=24&&o[k])d[n]=String(o[k]).slice(0,40)}return d}
-try{const s=JSON.parse(localStorage.getItem(LS)||'{}');state.done=clean(s.done);counts=s.counts||{}}catch(e){}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({done:state.done,counts}))}catch(e){}}
 function setMode(on){$('mode').textContent=on?'Gemmes i Supabase, så fremdriften følger med på tværs af enheder.':'Kunne ikke nå Supabase. Afkrydsninger gemmes i denne browser indtil videre.'}
 
-const isDone=d=>!!state.done[d];
+const plan=()=>EX[ex].plan;
+const done=()=>state[ex];
+const total=k=>EX[k].plan.reduce((a,b)=>a+b,0);
+const isDone=d=>!!done()[d];
 const status=d=>isDone(d)?'done':d>openUpTo?'lock':d<openUpTo?'miss':'open';
-const reps=()=>Object.keys(state.done).reduce((s,d)=>s+PLAN[d-1],0);
+const reps=k=>Object.keys(state[k]).reduce((s,d)=>s+EX[k].plan[d-1],0);
 function streak(){let d=isDone(openUpTo)?openUpTo:openUpTo-1,n=0;while(d>=1&&isDone(d)){n++;d--}return n}
 const fmt=n=>n.toLocaleString('da-DK');
+const ck=d=>ex+':'+d;
 const check='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f4c64e"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#3a2a00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const lock='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
 
+function renderTabs(){
+  $('tabs').innerHTML=EXK.map(k=>`<button class="tab" role="tab" data-ex="${k}" aria-selected="${k===ex}">${EX[k].navn}<small>${fmt(reps(k))} / ${fmt(total(k))}</small></button>`).join('');
+  $('title').textContent=EX[ex].titel;
+  $('sub').textContent=`24 låger, ${fmt(total(ex))} ${EX[ex].enhed}. Lav dagens portion, og kryds lågen af.`;
+}
 function renderDoors(){
-  $('doors').innerHTML=PLAN.map((r,i)=>{const d=i+1,s=status(d);
-    const lbl=`Låge ${d}, ${r} armbøjninger, `+({done:'klaret',lock:'ikke åbnet endnu',miss:'mangler',open:'i dag'})[s];
+  $('doors').innerHTML=plan().map((r,i)=>{const d=i+1,s=status(d);
+    const lbl=`Låge ${d}, ${r} ${EX[ex].enhed}, `+({done:'klaret',lock:'ikke åbnet endnu',miss:'mangler',open:'i dag'})[s];
     return `<button class="door s-${s}${d===sel?' sel':''}" data-d="${d}" aria-pressed="${s==='done'}" aria-label="${lbl}">${s==='done'?check:s==='lock'?lock:''}<span class="n">${d}</span><span class="r">${r} stk</span></button>`}).join('');
 }
 function renderCard(){
-  const g=PLAN[sel-1], c=counts[sel]||0, dt=new Date(YEAR,11,sel);
+  const g=plan()[sel-1], c=counts[ck(sel)]||0, dt=new Date(YEAR,11,sel);
   const day=dt.toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});
-  $('when').textContent=`Dag ${sel} · ${day}`+(sel===openUpTo?' · i dag':'');
-  $('goal').innerHTML=`${g} <small>armbøjninger</small>`;
+  $('when').textContent=`${EX[ex].navn} · dag ${sel} · ${day}`+(sel===openUpTo?' · i dag':'');
+  $('goal').innerHTML=`${g} <small>${EX[ex].enhed}</small>`;
   $('tap').textContent=c;
   const locked=sel>openUpTo;
   for(const b of document.querySelectorAll('[data-add],#tap,#zero'))b.disabled=locked;
@@ -198,13 +227,14 @@ function renderCard(){
   $('mark').textContent=locked?`Lågen åbner ${sel}. december`:isDone(sel)?`Fjern krydset på dag ${sel}`:`Kryds dag ${sel} af`;
 }
 function renderStats(){
-  $('sReps').textContent=fmt(reps());
-  $('sDays').textContent=Object.keys(state.done).length+'/24';
+  $('sReps').textContent=fmt(reps(ex));
+  $('sTot').textContent=`af ${fmt(total(ex))} lavet`;
+  $('sDays').textContent=Object.keys(done()).length+'/24';
   $('sStreak').textContent=streak();
-  $('sMiss').textContent=PLAN.filter((_,i)=>status(i+1)==='miss').length;
+  $('sMiss').textContent=plan().filter((_,i)=>status(i+1)==='miss').length;
 }
 function renderCandle(){
-  const n=Object.keys(state.done).length, seg=14, top0=70, bottom=top0+24*seg;
+  const n=Object.keys(done()).length, seg=14, top0=70, bottom=top0+24*seg;
   const top=n>=24?bottom-8:top0+n*seg;
   let marks='';
   for(let i=n+1;i<=24;i++){const y=top0+(i-1)*seg;
@@ -220,30 +250,35 @@ function renderCandle(){
     <g id="flame" style="transform-origin:60px ${top-8}px"><path d="M60 ${top-40}c9 12 12 20 8 27a9 9 0 0 1-16 0c-4-7-1-15 8-27z" fill="#f4a72a"/><path d="M60 ${top-26}c4 6 5 10 3 13a4 4 0 0 1-6 0c-2-3-1-7 3-13z" fill="#fff3b0"/></g>
     <ellipse cx="60" cy="${bottom+6}" rx="56" ry="12" fill="#0f5a3c"/><ellipse cx="60" cy="${bottom+3}" rx="34" ry="6" fill="#0b4630"/>
     <circle cx="16" cy="${bottom+2}" r="5" fill="#d4142f"/><circle cx="24" cy="${bottom+8}" r="5" fill="#d4142f"/><circle cx="100" cy="${bottom+4}" r="5" fill="#d4142f"/>`;
-  $('candleTxt').textContent=n>=24?'Lyset er brændt ned. 1.000 armbøjninger!':n?`Brændt ned forbi ${n} ${n===1?'låge':'låger'}`:'Lyset brænder ned, når du krydser af';
+  $('candleTxt').textContent=n>=24?`Lyset er brændt ned. ${fmt(total(ex))} ${EX[ex].enhed}!`:n?`Brændt ned forbi ${n} ${n===1?'låge':'låger'}`:'Lyset brænder ned, når du krydser af';
 }
-function render(){renderDoors();renderCard();renderStats();renderCandle()}
+function render(){renderTabs();renderDoors();renderCard();renderStats();renderCandle()}
 
 let tt;function toast(msg,undo){$('toastTxt').textContent=msg;const b=$('toastBtn');b.hidden=!undo;b.onclick=()=>{undo();hideToast()};$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(hideToast,5000)}
 function hideToast(){$('toast').classList.remove('on')}
 function anim(d,c){const el=document.querySelector(`.door[data-d="${d}"]`);if(el){el.classList.add(c);setTimeout(()=>el.classList.remove(c),500)}}
 
-function setDone(d,v,quiet){
-  if(v)state.done[d]=new Date().toISOString();else delete state.done[d];
-  saveLocal();push(d,v);render();
-  if(v){anim(d,'pop');if(!quiet)toast(Object.keys(state.done).length===24?'Alle 24 låger klaret. Glædelig jul!':`Dag ${d} klaret: ${PLAN[d-1]} armbøjninger`,()=>setDone(d,false,true))}
-  else if(!quiet)toast(`Krydset på dag ${d} er fjernet`,()=>setDone(d,true,true));
+function setDone(k,d,v,quiet){
+  if(v)state[k][d]=new Date().toISOString();else delete state[k][d];
+  saveLocal();push(k,d,v);render();
+  if(k!==ex)return;
+  if(v){anim(d,'pop');if(!quiet)toast(Object.keys(state[k]).length===24?`Alle 24 låger klaret. Glædelig jul!`:`Dag ${d} klaret: ${EX[k].plan[d-1]} ${EX[k].enhed}`,()=>setDone(k,d,false,true))}
+  else if(!quiet)toast(`Krydset på dag ${d} er fjernet`,()=>setDone(k,d,true,true));
 }
-function toggle(d){if(d>openUpTo){anim(d,'shake');toast(`Lågen åbner ${d}. december`);return}setDone(d,!isDone(d))}
-function add(n){if(sel>openUpTo)return;const g=PLAN[sel-1];counts[sel]=Math.max(0,(counts[sel]||0)+n);saveLocal();renderCard();
-  if(n>0&&counts[sel]>=g&&!isDone(sel))setDone(sel,true)}
+function toggle(d){if(d>openUpTo){anim(d,'shake');toast(`Lågen åbner ${d}. december`);return}setDone(ex,d,!isDone(d))}
+function add(n){if(sel>openUpTo)return;const g=plan()[sel-1],k=ck(sel);counts[k]=Math.max(0,(counts[k]||0)+n);saveLocal();renderCard();
+  if(n>0&&counts[k]>=g&&!isDone(sel))setDone(ex,sel,true)}
+function switchEx(k){if(!EX[k]||k===ex)return;ex=k;sel=Math.max(openUpTo,1);saveLocal();try{history.replaceState(null,'','#'+k)}catch(e){}render()}
 
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)switchEx(b.dataset.ex)});
+window.addEventListener('hashchange',()=>switchEx(location.hash.slice(1)));
 $('doors').addEventListener('click',e=>{const b=e.target.closest('.door');if(!b)return;const d=+b.dataset.d;sel=d;toggle(d);renderDoors();renderCard()});
 $('tap').addEventListener('click',()=>add(1));
 for(const b of document.querySelectorAll('[data-add]'))b.addEventListener('click',()=>add(+b.dataset.add));
-$('zero').addEventListener('click',()=>{counts[sel]=0;saveLocal();renderCard()});
+$('zero').addEventListener('click',()=>{counts[ck(sel)]=0;saveLocal();renderCard()});
 $('mark').addEventListener('click',()=>toggle(sel));
-$('resetAll').addEventListener('click',()=>{const old={...state.done};for(const d of Object.keys(old))push(+d,false);state.done={};counts={};saveLocal();render();$('resetAll').closest('details').open=false;toast('Kalenderen er nulstillet',()=>{state.done=old;for(const d of Object.keys(old))push(+d,true);saveLocal();render()})});
+$('resetAll').addEventListener('click',()=>{const k=ex,old={...state[k]};for(const d of Object.keys(old))push(k,+d,false);state[k]={};saveLocal();render();$('resetAll').closest('details').open=false;
+  toast(`${EX[k].navn} er nulstillet`,()=>{state[k]=old;for(const d of Object.keys(old))push(k,+d,true);saveLocal();render()})});
 
 const hd=document.querySelector('header');
 for(let i=0;i<22;i++){const f=document.createElement('span');f.className='flake';f.style.left=Math.random()*100+'%';f.style.animationDuration=(5+Math.random()*6)+'s';f.style.animationDelay=(-Math.random()*8)+'s';const s=3+Math.random()*5;f.style.width=f.style.height=s+'px';hd.appendChild(f)}
@@ -253,13 +288,14 @@ if(!openUpTo)toast('Kalenderen åbner 1. december');
 
 (async()=>{
   try{
-    const rows=await api('arm_dage?select=dag,klaret_at');
-    const remote={};for(const r of rows||[])remote[r.dag]=r.klaret_at;
-    const local={...state.done};
-    state.done=clean(remote);online=true;setMode(true);
-    // dage der kun er krydset af i denne browser sendes op
-    for(const d of Object.keys(local))if(!state.done[d]){state.done[d]=local[d];push(+d,true)}
-    saveLocal();render();
+    const rows=await api('arm_dage?select=ovelse,dag,klaret_at');
+    const remote={armboejninger:{},squats:{}};
+    for(const r of rows||[])if(remote[r.ovelse])remote[r.ovelse][r.dag]=r.klaret_at;
+    const local=state;state={};
+    for(const k of EXK){state[k]=clean(remote[k]);
+      // dage der kun er krydset af i denne browser sendes op
+      for(const d of Object.keys(local[k]||{}))if(!state[k][d]){state[k][d]=local[k][d];push(k,+d,true)}}
+    online=true;setMode(true);saveLocal();render();
   }catch(e){setMode(false)}
 })();
 }
